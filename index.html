@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turista Profesional | Viaja como los que conocen el secreto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --azul: #0ea5e9;
+      --azul-oscuro: #020617;
+      --turquesa: #22c55e;
+      --dorado: #fbbf24;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: white;
+      overflow-x: hidden;
+      background: #020617;
+    }
+
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: #020617;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+    }
+
+    .loader {
+      border: 6px solid rgba(148,163,184,0.3);
+      border-top: 6px solid var(--azul);
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .video-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -3;
+      filter: brightness(0.45);
+      display: none;
+    }
+    .video-bg.active {
+      display: block;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(15,23,42,0.95) 0%, rgba(30,58,138,0.85) 50%, rgba(2,6,23,0.95) 100%), 
+                  url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(148,163,184,0.1)" stroke-width="0.5"/></pattern></pattern></defs><rect width="1200" height="600" fill="url(%23grid)"/></svg>');
+      z-index: -2;
+      backdrop-filter: blur(6px);
+    }
+
+    .menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15,23,42,0.9);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(148,163,184,0.4);
+      z-index: 40;
+    }
+
+    .menu a {
+      color: #e5e7eb;
+      font-weight: 600;
+      margin-left: 14px;
+      font-size: 13px;
+      transition: 0.25s;
+      cursor: pointer;
+    }
+
+    .menu a:hover {
+      color: var(--azul);
+      transform: translateY(-1px);
+    }
+
+    .glass {
+      background: rgba(15,23,42,0.9);
+      backdrop-filter: blur(22px);
+      border: 1px solid rgba(148,163,184,0.5);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.85);
+    }
+
+    .step { display: none; }
+    .step.active { display: block; animation: fadeIn 0.7s ease forwards; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    #whatsapp-float {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      background: #25D366;
+      color: white;
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 28px;
+      z-index: 40;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    #whatsapp-float:hover {
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    #whatsapp-tooltip {
+      position: fixed;
+      bottom: 145px;
+      right: 20px;
+      background: rgba(15,23,42,0.95);
+      color: #e5e7eb;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid rgba(148,163,184,0.6);
+      z-index: 40;
+      opacity: 0;
+      transform: translateY(5px);
+      pointer-events: none;
+      transition: 0.25s;
+      white-space: nowrap;
+    }
+
+    #whatsapp-float:hover + #whatsapp-tooltip {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .destino-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    }
+
+    #sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(15,23,42,0.96);
+      border-top: 1px solid rgba(148,163,184,0.5);
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 39;
+      font-size: 12px;
+    }
+
+    #sticky-bar button {
+      background: linear-gradient(to right, #0ea5e9, #22c55e);
+      color: white;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    }
+
+    footer {
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- PRELOADER -->
+  <div id="preloader">
+    <div class="loader"></div>
+  </div>
+
+  <!-- VIDEOS - NO REQUERIDOS, FONDO CSS INTEGRADO -->
+  <!-- Los videos han sido reemplazados por fondos CSS para mayor compatibilidad -->
+
+  <div id="overlay"></div>
+
+  <!-- MENÚ SUPERIOR -->
+  <div class="menu">
+    <div class="text-sm font-semibold text-slate-100">
+      Turista Profesional · <span class="text-sky-400">Joseph Tirado</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a onclick="goToStep(1)" id="menu_inicio">Inicio</a>
+      <a onclick="goToStep(7)" id="menu_beneficios">Beneficios</a>
+      <a onclick="goToStep(8)" id="menu_ingresos">Ingresos</a>
+      <a onclick="goToStep(4)" id="menu_contacto">Contacto</a>
+
+      <!-- Banderas -->
+      <button onclick="setLanguage('es', true)" class="text-xs hover:text-sky-400">🇪🇸</button>
+      <button onclick="setLanguage('en', true)" class="text-xs hover:text-sky-400">🇺🇸</button>
+      <button onclick="setLanguage('pt', true)" class="text-xs hover:text-sky-400">🇧🇷</button>
+      <button onclick="setLanguage('fr', true)" class="text-xs hover:text-sky-400">🇫🇷</button>
+      <button onclick="setLanguage('zh', true)" class="text-xs hover:text-sky-400">🇨🇳</button>
+      <button onclick="setLanguage('ru', true)" class="text-xs hover:text-sky-400">🇷🇺</button>
+    </div>
+  </div>
+
+  <!-- BANNER DE IDIOMA -->
+  <div id="language-banner" class="w-full text-center text-xs text-gray-300 mt-20 mb-2 hidden">
+    🌍 <span id="language-banner-text">Esta página detectó tu idioma automáticamente. Puedes cambiarlo arriba.</span>
+  </div>
+
+  <!-- BOTÓN FLOTANTE WHATSAPP -->
+  <div id="whatsapp-float" onclick="goToStep(4)">💬</div>
+  <div id="whatsapp-tooltip">Habla directo conmigo por WhatsApp</div>
+
+  <!-- STICKY BAR -->
+  <div id="sticky-bar">
+    <span id="sticky_text" class="text-gray-200">
+      Acceso privado disponible hoy. Solicítalo ahora mismo.
+    </span>
+    <button onclick="goToStep(4)" id="sticky_btn">
+      Pedir acceso por WhatsApp
+    </button>
+  </div>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="max-w-xl mx-auto px-4 pt-28 pb-24 glass rounded-3xl mt-6">
+
+    <!-- STEP 1 -->
+    <div id="step1" class="step active">
+      <h1 id="p1_titulo"
+          class="text-4xl font-extrabold text-center mb-6 leading-tight
+                 bg-gradient-to-r from-white via-sky-200 to-sky-400 bg-clip-text text-transparent drop-shadow-xl">
+        Viaja como los que conocen el secreto
+      </h1>
+
+      <p id="p1_texto1"
+         class="text-gray-200 text-center text-lg mb-4 leading-relaxed max-w-md mx-auto">
+        Accede a precios privados, experiencias exclusivas y una forma de viajar que el público normal jamás ve.
+      </p>
+
+      <p id="p1_micro" class="text-emerald-300 text-center text-xs mb-5">
+        Sin membresías obligatorias. Sin contratos. Solo acceso.
+      </p>
+
+      <p id="p1_texto2" class="text-gray-300 text-center text-sm mb-6">
+        Soy <span class="font-semibold text-white">Joseph Tirado</span> y te voy a mostrar, paso a paso, cómo funciona este acceso secreto.
+      </p>
+
+      <div class="bg-white/5 border border-white/15 rounded-2xl p-3 mb-6 text-center text-xs text-gray-200">
+        <span id="p1_social">
+          Más de 1,200 viajeros ya están usando este acceso privado.
+        </span>
+      </div>
+
+      <button onclick="goToStep(2)" id="p1_boton"
+              class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-4 rounded-2xl w-full shadow-xl text-lg transition-all">
+        Descubrir cuánto puedo ahorrar
+      </button>
+
+      <button onclick="goToStep(4)"
+              class="mt-4 bg-white/10 hover:bg-white/20 text-gray-200 font-semibold py-3 rounded-2xl w-full shadow-lg text-sm transition-all">
+        Hablar conmigo por WhatsApp
+      </button>
+
+      <div class="mt-8 bg-white/5 border border-white/15 rounded-2xl p-4 text-xs text-gray-200 space-y-2">
+        <p class="font-semibold text-sky-300" id="p1_para_quien_titulo">¿Para quién es esto?</p>
+        <ul class="list-disc list-inside space-y-1">
+          <li id="p1_para1">Personas que viajan 1–3 veces al año y quieren pagar menos.</li>
+          <li id="p1_para2">Quienes quieren viajar más sin aumentar su presupuesto.</li>
+          <li id="p1_para3">Amantes de los hoteles 4★ y 5★ que buscan precios de mayorista.</li>
+          <li id="p1_para4">Personas que valoran el acceso privado por encima de los descuentos públicos.</li>
+        </ul>
+      </div>
+
+      <div class="mt-4 bg-white/5 border border-red-400/40 rounded-2xl p-4 text-xs text-gray-200 space-y-2">
+        <p class="font-semibold text-red-300" id="p1_no_es_titulo">¿Qué NO es esto?</p>
+        <ul class="list-disc list-inside space-y-1">
+          <li id="p1_no1">No es una agencia de viajes tradicional.</li>
+          <li id="p1_no2">No es un truco ni un “hack” ilegal.</li>
+          <li id="p1_no3">No es un programa de puntos público.</li>
+          <li id="p1_no4">No es un sistema de referidos obligatorio.</li>
+        </ul>
+      </div>
+
+      <p class="text-center text-gray-400 text-xs mt-6">
+        Contacto directo: <span class="text-sky-300 font-semibold">909‑501‑5570</span>
+      </p>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step2" class="step">
+      <h2 id="p2_titulo" class="text-2xl font-bold text-center mb-4 text-sky-300">
+        Elige un destino para comparar precios
+      </h2>
+
+      <p id="p2_texto" class="text-gray-300 text-sm text-center mb-4">
+        Estos son ejemplos reales de cómo se ven los precios públicos vs los precios privados del club.
+      </p>
+
+      <div class="grid grid-cols-2 gap-4">
+        <button onclick="showComparison('cancun')" class="bg-white/10 hover:bg-white/20 p-4 rounded-2xl text-center transition">
+          <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=400&q=60"
+               class="rounded-xl mb-2" />
+          <p id="p2_cancun" class="destino-label">Cancún</p>
+        </button>
+
+        <button onclick="showComparison('europa')" class="bg-white/10 hover:bg-white/20 p-4 rounded-2xl text-center transition">
+          <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=400&q=60"
+               class="rounded-xl mb-2" />
+          <p id="p2_europa" class="destino-label">Europa</p>
+        </button>
+
+        <button onclick="showComparison('dubai')" class="bg-white/10 hover:bg-white/20 p-4 rounded-2xl text-center transition">
+          <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=400&q=60"
+               class="rounded-xl mb-2" />
+          <p id="p2_dubai" class="destino-label">Dubái</p>
+        </button>
+
+        <button onclick="showComparison('maldivas')" class="bg-white/10 hover:bg-white/20 p-4 rounded-2xl text-center transition">
+          <img src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=400&q=60"
+               class="rounded-xl mb-2" />
+          <p id="p2_maldivas" class="destino-label">Maldivas</p>
+        </button>
+      </div>
+
+      <button onclick="goToStep(1)" id="p2_volver"
+              class="mt-6 bg-white/10 hover:bg-white/20 text-gray-200 text-xs py-2 px-4 rounded-full w-full">
+        Volver al inicio
+      </button>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="step3" class="step">
+      <h2 id="p3_titulo" class="text-2xl font-bold text-center mb-4 text-sky-300">
+        Comparación de precios reales
+      </h2>
+
+      <img id="destino-img" class="rounded-2xl mb-4" />
+
+      <h3 id="destino-txt" class="text-lg font-semibold text-center mb-2"></h3>
+
+      <p id="texto-intro" class="text-gray-300 text-sm mb-4"></p>
+
+      <h4 id="p3_publicos" class="text-sky-300 font-bold mb-2">Precios públicos</h4>
+      <div id="comparacion-publica" class="grid grid-cols-1 gap-3 mb-4"></div>
+
+      <h4 id="p3_club" class="text-emerald-300 font-bold mb-2">Precio del club</h4>
+      <div id="comparacion-club" class="bg-emerald-500/20 border border-emerald-300/40 rounded-2xl p-4 mb-4"></div>
+
+      <p id="p3_disclaimer" class="text-[11px] text-gray-400 mb-4">
+        *Rangos de precios basados en búsquedas reales. Los precios varían según temporada y disponibilidad.
+      </p>
+
+      <button onclick="goToStep(7)" id="p3_beneficios"
+              class="bg-sky-500 hover:bg-sky-600 text-white font-semibold py-3 rounded-2xl w-full text-sm mb-2">
+        Ver beneficios del club
+      </button>
+
+      <button onclick="goToStep(4)" id="p3_whatsapp"
+              class="bg-white/10 hover:bg-white/20 text-gray-200 font-semibold py-3 rounded-2xl w-full text-sm">
+        Quiero que me expliquen por WhatsApp
+      </button>
+    </div>
+
+    <!-- STEP 4 -->
+    <div id="step4" class="step">
+      <h2 id="p4_titulo" class="text-2xl font-bold text-center mb-4 text-sky-300">
+        Te explico todo por WhatsApp
+      </h2>
+
+      <p id="p4_texto1" class="text-gray-300 text-sm mb-3">
+        No es una página pública más. Es un acceso privado a precios y experiencias que normalmente solo conocen quienes están dentro.
+      </p>
+
+      <p id="p4_texto2" class="text-gray-300 text-sm mb-4">
+        Déjame tu nombre y te envío la información directamente, sin robots, sin spam.
+      </p>
+
+      <input id="nombre"
+             type="text"
+             placeholder="Escribe tu nombre aquí"
+             class="w-full mb-4 px-3 py-3 rounded-2xl bg-slate-900/60 border border-slate-600 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+
+      <button onclick="sendToWhatsapp()" id="p4_boton"
+              class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-2xl w-full shadow-lg text-sm mb-3">
+        Enviar mensaje a mi WhatsApp
+      </button>
+
+      <p id="p4_privacidad" class="text-[11px] text-gray-400 text-center">
+        No es spam. Es un mensaje directo de Joseph Tirado (909‑501‑5570).
+      </p>
+    </div>
+
+    <!-- STEP 7 - BENEFICIOS -->
+    <div id="step7" class="step">
+      <h2 id="beneficiosTitulo" class="text-2xl font-bold text-center mb-4 text-sky-300">
+        Beneficios exclusivos del club
+      </h2>
+
+      <p id="beneficiosIntro" class="text-gray-300 text-sm mb-4 text-center">
+        Al unirte al club, desbloqueas una plataforma privada con precios y experiencias que el público normal jamás ve.
+      </p>
+
+      <div class="space-y-3 text-sm">
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+          <p id="bHoteles" class="font-semibold text-sky-200">Hoteles 4★ y 5★ con precios de mayorista</p>
+          <p id="bHotelesDesc" class="text-gray-300 text-xs mt-1">
+            Ahorros reales en miles de hoteles alrededor del mundo.
+          </p>
+        </div>
+
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+          <p id="bVuelos" class="font-semibold text-sky-200">Vuelos con tarifas especiales</p>
+          <p id="bVuelosDesc" class="text-gray-300 text-xs mt-1">
+            Acceso a precios competitivos en aerolíneas internacionales.
+          </p>
+        </div>
+
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+          <p id="bTransporte" class="font-semibold text-sky-200">Transporte y traslados</p>
+          <p id="bTransporteDesc" class="text-gray-300 text-xs mt-1">
+            Renta de autos, traslados privados, vans, shuttles y más.
+          </p>
+        </div>
+
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+          <p id="bTours" class="font-semibold text-sky-200">Actividades y tours</p>
+          <p id="bToursDesc" class="text-gray-300 text-xs mt-1">
+            Excursiones, parques, museos y experiencias locales.
+          </p>
+        </div>
+
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+          <p id="bCruceros" class="font-semibold text-sky-200">Cruceros con tarifas preferenciales</p>
+          <p id="bCrucerosDesc" class="text-gray-300 text-xs mt-1">
+            Caribe, Europa, Alaska y más.
+          </p>
+        </div>
+
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+          <p id="bPaquetes" class="font-semibold text-sky-200">Paquetes completos</p>
+          <p id="bPaquetesDesc" class="text-gray-300 text-xs mt-1">
+            Hoteles + vuelos + actividades.
+          </p>
+        </div>
+
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+          <p id="bProteccion" class="font-semibold text-sky-200">Protección de viaje</p>
+          <p id="bProteccionDesc" class="text-gray-300 text-xs mt-1">
+            Opciones de seguro y asistencia.
+          </p>
+        </div>
+
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+          <p id="bRecompensas" class="font-semibold text-sky-200">Recompensas y créditos</p>
+          <p id="bRecompensasDesc" class="text-gray-300 text-xs mt-1">
+            Acumula puntos para viajar más barato.
+          </p>
+        </div>
+
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+          <p id="bExperiencias" class="font-semibold text-sky-200">Life Experiences exclusivas</p>
+          <p id="bExperienciasDesc" class="text-gray-300 text-xs mt-1">
+            Viajes VIP con comunidad internacional.
+          </p>
+        </div>
+
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+          <p id="bComunidad" class="font-semibold text-sky-200">Comunidad global</p>
+          <p id="bComunidadDesc" class="text-gray-300 text-xs mt-1">
+            Conexión con viajeros de todo el mundo.
+          </p>
+        </div>
+
+        <div class="bg-emerald-500/15 border border-emerald-300/40 rounded-2xl p-3">
+          <p id="bIngresos" class="font-semibold text-emerald-200">Gana ingresos viajando</p>
+          <p id="bIngresosDesc" class="text-emerald-100 text-xs mt-1">
+            Oportunidad opcional de generar comisiones.
+          </p>
+        </div>
+      </div>
+
+      <button onclick="goToStep(4)" id="b_boton_whatsapp"
+              class="mt-6 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-2xl w-full text-sm">
+        Quiero mi acceso / más información
+      </button>
+    </div>
+
+    <!-- STEP 8 - INGRESOS -->
+    <div id="step8" class="step">
+      <h2 id="p8_titulo" class="text-2xl font-bold text-center mb-4 text-sky-300">
+        ¿Te gustaría ganar dinero viajando?
+      </h2>
+
+      <p id="p8_texto1" class="text-gray-300 text-sm mb-3">
+        De forma opcional, MWR Life también tiene un plan de compensación donde puedes generar ingresos recomendando el club.
+      </p>
+
+      <ul class="list-disc list-inside text-xs text-gray-200 space-y-1 mb-3">
+        <li id="p8_li1">Comisiones por cada nuevo miembro.</li>
+        <li id="p8_li2">Bonos por equipo y producción.</li>
+        <li id="p8_li3">Viajes de incentivo y reconocimientos.</li>
+        <li id="p8_li4">Ingresos residuales.</li>
+      </ul>
+
+      <p id="p8_texto2" class="text-gray-400 text-[11px] mb-4">
+        No es obligatorio para usar la plataforma como cliente.
+      </p>
+
+      <button onclick="goToStep(4)" id="p8_boton"
+              class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-2xl w-full text-sm">
+        Quiero que me expliques también esta parte
+      </button>
+    </div>
+
+    <footer class="mt-8">
+      Turista Profesional · Joseph Tirado · Travel Advantage / MWR Life
+    </footer>
+  </div>
+
+ <script>
+/* ----------------------------- PRELOADER ----------------------------- */
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const pre = document.getElementById("preloader");
+    if (pre) pre.style.display = "none";
+  }, 800);
+});
+
+/* ----------------------------- VIDEOS ----------------------------- */
+const videos = {
+  lujo: null,
+  ciudad: null,
+  playa: null,
+};
+
+function setVideo(mode) {
+  // Videos deshabilitados - ahora usa fondos CSS
+  // Esta función se mantiene por compatibilidad
+}
+
+/* ----------------------------- NAVEGACIÓN ----------------------------- */
+function goToStep(step) {
+  document.querySelectorAll(".step").forEach((s) => s.classList.remove("active"));
+  const target = document.getElementById("step" + step);
+  if (target) target.classList.add("active");
+
+  if (step === 1) setVideo("lujo");
+  if (step === 2 || step === 3) setVideo("ciudad");
+  if (step === 7 || step === 8) setVideo("playa");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ----------------------------- COMPARACIONES ----------------------------- */
+function showComparison(destino) {
+  goToStep(3);
+
+  const destinoTxt = document.getElementById("destino-txt");
+  const destinoImg = document.getElementById("destino-img");
+  const intro = document.getElementById("texto-intro");
+  const pubContainer = document.getElementById("comparacion-publica");
+  const clubContainer = document.getElementById("comparacion-club");
+
+  if (!destinoTxt || !destinoImg || !intro || !pubContainer || !clubContainer) return;
+
+  let data = {};
+
+  if (destino === "cancun") {
+    destinoTxt.textContent = "Cancún · Resort 5★";
+    destinoImg.src =
+      "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=900&q=80";
+    intro.textContent = "Ejemplo de 7 noches para 2 personas en un resort 5★ todo incluido.";
+    data = {
+      publicos: [
+        { portal: "Booking", rango: "$2,300 – $2,800 USD" },
+        { portal: "Expedia", rango: "$2,200 – $2,700 USD" },
+        { portal: "Trivago", rango: "$2,250 – $2,900 USD" },
+      ],
+      club: { precio: "$1,100 – $1,400 USD", ahorro: "$800 – $1,500 USD" },
+    };
+  }
+
+  if (destino === "europa") {
+    destinoTxt.textContent = "Europa · Hotel 4★";
+    destinoImg.src =
+      "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80";
+    intro.textContent = "Ejemplo de 5 noches para 2 personas en hotel 4★ en zona céntrica.";
+    data = {
+      publicos: [
+        { portal: "Booking", rango: "$1,200 – $1,800 USD" },
+        { portal: "Expedia", rango: "$1,150 – $1,700 USD" },
+        { portal: "Trivago", rango: "$1,200 – $1,900 USD" },
+      ],
+      club: { precio: "$700 – $1,050 USD", ahorro: "$400 – $800 USD" },
+    };
+  }
+
+  if (destino === "dubai") {
+    destinoTxt.textContent = "Dubái · Hotel 5★";
+    destinoImg.src =
+      "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=900&q=80";
+    intro.textContent = "Ejemplo de 5 noches para 2 personas en hotel 5★ en Downtown.";
+    data = {
+      publicos: [
+        { portal: "Booking", rango: "$1,800 – $2,400 USD" },
+        { portal: "Expedia", rango: "$1,700 – $2,300 USD" },
+        { portal: "Trivago", rango: "$1,750 – $2,500 USD" },
+      ],
+      club: { precio: "$1,050 – $1,450 USD", ahorro: "$500 – $900 USD" },
+    };
+  }
+
+  if (destino === "maldivas") {
+    destinoTxt.textContent = "Maldivas · Bungalow 5★";
+    destinoImg.src =
+      "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=900&q=80";
+    intro.textContent = "Ejemplo de 5 noches para 2 personas en bungalow sobre el agua.";
+    data = {
+      publicos: [
+        { portal: "Booking", rango: "$4,500 – $6,500 USD" },
+        { portal: "Expedia", rango: "$4,200 – $6,200 USD" },
+        { portal: "Trivago", rango: "$4,400 – $6,800 USD" },
+      ],
+      club: { precio: "$2,800 – $3,800 USD", ahorro: "$1,400 – $2,500 USD" },
+    };
+  }
+
+  pubContainer.innerHTML = "";
+  data.publicos.forEach((p) => {
+    pubContainer.innerHTML += `
+      <div class="bg-red-500/25 border border-red-300/40 rounded-2xl p-3">
+        <p class="font-semibold">${p.portal}</p>
+        <p class="text-red-200 font-bold text-lg mt-1">${p.rango}</p>
+      </div>
+    `;
+  });
+
+  clubContainer.innerHTML = `
+    <p class="font-bold text-emerald-200 text-lg">Travel Advantage / MWR Life</p>
+    <p class="text-emerald-300 font-extrabold text-2xl mt-1">${data.club.precio}</p>
+    <p class="text-[11px] text-emerald-200 font-semibold mt-1">Ahorro típico: ${data.club.ahorro}</p>
+  `;
+}
+
+/* ----------------------------- WHATSAPP ----------------------------- */
+function sendToWhatsapp() {
+  const nombreInput = document.getElementById("nombre");
+  const nombre = nombreInput ? nombreInput.value.trim() : "";
+
+  if (!nombre) {
+    alert("Por favor escribe tu nombre.");
+    if (nombreInput) nombreInput.focus();
+    return;
+  }
+
+  const mensaje = `Hola Joseph! Soy ${nombre}. Vi tu presentación y quiero más información sobre el club de viajes.`;
+  const url = `https://wa.me/19095015570?text=${encodeURIComponent(mensaje)}`;
+  window.open(url, "_blank");
+}
+
+/* ----------------------------- MULTILENGUAJE ----------------------------- */
+
+let currentLang = "es";
+
+function saveLanguage(lang) {
+  try {
+    localStorage.setItem("preferredLanguage", lang);
+  } catch (e) {}
+}
+
+function loadSavedLanguage() {
+  try {
+    return localStorage.getItem("preferredLanguage");
+  } catch (e) {
+    return null;
+  }
+}
+
+function detectBrowserLanguage() {
+  const lang = navigator.language || navigator.userLanguage || "es";
+  return lang.substring(0, 2).toLowerCase();
+}
+
+function setLanguage(lang, manual = false) {
+  if (!translations[lang]) lang = "es";
+  currentLang = lang;
+  const t = translations[lang];
+
+  Object.keys(t).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t[id];
+  });
+
+  const banner = document.getElementById("language-banner");
+  if (banner) {
+    if (!manual) banner.classList.remove("hidden");
+    else banner.classList.add("hidden");
+  }
+
+  if (manual) saveLanguage(lang);
+}
+
+function initLanguage() {
+  const saved = loadSavedLanguage();
+  if (saved && translations[saved]) {
+    setLanguage(saved, true);
+    return;
+  }
+
+  const browserLang = detectBrowserLanguage();
+  if (translations[browserLang]) {
+    setLanguage(browserLang, false);
+  } else {
+    setLanguage("es", false);
+  }
+}
+
+/* ----------------------------- TRADUCCIONES ----------------------------- */
+const translations = {
+  es: {
+    menu_inicio: "Inicio",
+    menu_beneficios: "Beneficios",
+    menu_ingresos: "Ingresos",
+    menu_contacto: "Contacto",
+    "language-banner-text":
+      "Esta página detectó tu idioma automáticamente. Puedes cambiarlo arriba.",
+    sticky_text: "Acceso privado disponible hoy. Solicítalo ahora mismo.",
+    sticky_btn: "Pedir acceso por WhatsApp",
+    p1_titulo: "Viaja como los que conocen el secreto",
+    p1_texto1:
+      "Accede a precios privados, experiencias exclusivas y una forma de viajar que el público normal jamás ve.",
+    p1_micro: "Sin membresías obligatorias. Sin contratos. Solo acceso.",
+    p1_texto2:
+      "Soy Joseph Tirado y te voy a mostrar, paso a paso, cómo funciona este acceso secreto.",
+    p1_social: "Más de 1,200 viajeros ya están usando este acceso privado.",
+    p1_para_quien_titulo: "¿Para quién es esto?",
+    p1_para1: "Personas que viajan 1–3 veces al año y quieren pagar menos.",
+    p1_para2: "Quienes quieren viajar más sin aumentar su presupuesto.",
+    p1_para3: "Amantes de los hoteles 4★ y 5★ que buscan precios de mayorista.",
+    p1_para4:
+      "Personas que valoran el acceso privado por encima de los descuentos públicos.",
+    p1_no_es_titulo: "¿Qué NO es esto?",
+    p1_no1: "No es una agencia de viajes tradicional.",
+    p1_no2: "No es un truco ni un “hack” ilegal.",
+    p1_no3: "No es un programa de puntos público.",
+    p1_no4: "No es un sistema de referidos obligatorio.",
+    p1_boton: "Descubrir cuánto puedo ahorrar",
+    p2_titulo: "Elige un destino para comparar precios",
+    p2_texto:
+      "Estos son ejemplos reales de cómo se ven los precios públicos vs los precios privados del club.",
+    p2_cancun: "Cancún",
+    p2_europa: "Europa",
+    p2_dubai: "Dubái",
+    p2_maldivas: "Maldivas",
+    p2_volver: "Volver al inicio",
+    p3_titulo: "Comparación de precios reales",
+    p3_publicos: "Precios públicos",
+    p3_club: "Precio del club",
+    p3_disclaimer:
+      "*Rangos de precios basados en búsquedas reales. Los precios varían según temporada y disponibilidad.",
+    p3_beneficios: "Ver beneficios del club",
+    p3_whatsapp: "Quiero que me expliquen por WhatsApp",
+    p4_titulo: "Te explico todo por WhatsApp",
+    p4_texto1:
+      "No es una página pública más. Es un acceso privado a precios y experiencias que normalmente solo conocen quienes están dentro.",
+    p4_texto2:
+      "Déjame tu nombre y te envío la información directamente, sin robots, sin spam.",
+    p4_boton: "Enviar mensaje a mi WhatsApp",
+    p4_privacidad:
+      "No es spam. Es un mensaje directo de Joseph Tirado (909‑501‑5570).",
+    beneficiosTitulo: "Beneficios exclusivos del club",
+    beneficiosIntro:
+      "Al unirte al club, desbloqueas una plataforma privada con precios y experiencias que el público normal jamás ve.",
+    bHoteles: "Hoteles 4★ y 5★ con precios de mayorista",
+    bHotelesDesc:
+      "Ahorros reales en miles de hoteles alrededor del mundo.",
+    bVuelos: "Vuelos con tarifas especiales",
+    bVuelosDesc:
+      "Acceso a precios competitivos en aerolíneas internacionales.",
+    bTransporte: "Transporte y traslados",
+    bTransporteDesc:
+      "Renta de autos, traslados privados, vans, shuttles y más.",
+    bTours: "Actividades y tours",
+    bToursDesc:
+      "Excursiones, parques, museos y experiencias locales.",
+    bCruceros: "Cruceros con tarifas preferenciales",
+    bCrucerosDesc: "Caribe, Europa, Alaska y más.",
+    bPaquetes: "Paquetes completos",
+    bPaquetesDesc: "Hoteles + vuelos + actividades.",
+    bProteccion: "Protección de viaje",
+    bProteccionDesc: "Opciones de seguro y asistencia.",
+    bRecompensas: "Recompensas y créditos",
+    bRecompensasDesc: "Acumula puntos para viajar más barato.",
+    bExperiencias: "Life Experiences exclusivas",
+    bExperienciasDesc: "Viajes VIP con comunidad internacional.",
+    bComunidad: "Comunidad global",
+    bComunidadDesc: "Conexión con viajeros de todo el mundo.",
+    bIngresos: "Gana ingresos viajando",
+    bIngresosDesc: "Oportunidad opcional de generar comisiones.",
+    b_boton_whatsapp: "Quiero mi acceso / más información",
+    p8_titulo: "¿Te gustaría ganar dinero viajando?",
+    p8_texto1:
+      "De forma opcional, MWR Life también tiene un plan de compensación donde puedes generar ingresos recomendando el club.",
+    p8_li1: "Comisiones por cada nuevo miembro.",
+    p8_li2: "Bonos por equipo y producción.",
+    p8_li3: "Viajes de incentivo y reconocimientos.",
+    p8_li4: "Ingresos residuales.",
+    p8_texto2:
+      "No es obligatorio para usar la plataforma como cliente.",
+    p8_boton: "Quiero que me expliques también esta parte",
+  },
+
+  en: {
+    menu_inicio: "Home",
+    menu_beneficios: "Benefits",
+    menu_ingresos: "Income",
+    menu_contacto: "Contact",
+    "language-banner-text":
+      "This page detected your language automatically. You can change it above.",
+    sticky_text: "Private access available today. Request it now.",
+    sticky_btn: "Request via WhatsApp",
+    p1_titulo: "Travel like those who know the secret",
+    p1_texto1:
+      "Access private prices, exclusive experiences, and a way of traveling the public never sees.",
+    p1_micro: "No mandatory memberships. No contracts. Just access.",
+    p1_texto2:
+      "I'm Joseph Tirado, and I'll show you step by step how this private access works.",
+    p1_social:
+      "More than 1,200 travelers are already using this private access.",
+    p1_para_quien_titulo: "Who is this for?",
+    p1_para1:
+      "People who travel 1–3 times a year and want to pay less.",
+    p1_para2:
+      "Those who want to travel more without increasing their budget.",
+    p1_para3:
+      "Lovers of 4★ and 5★ hotels looking for wholesale prices.",
+    p1_para4:
+      "People who value private access over public discounts.",
+    p1_no_es_titulo: "What this is NOT",
+    p1_no1: "Not a traditional travel agency.",
+    p1_no2: "Not a trick or illegal hack.",
+    p1_no3: "Not a public points program.",
+    p1_no4: "Not a mandatory referral system.",
+    p1_boton: "See how much I can save",
+    p2_titulo: "Choose a destination to compare prices",
+    p2_texto:
+      "These are real examples of public prices vs private club prices.",
+    p2_cancun: "Cancun",
+    p2_europa: "Europe",
+    p2_dubai: "Dubai",
+    p2_maldivas: "Maldives",
+    p2_volver: "Back to home",
+    p3_titulo: "Real price comparison",
+    p3_publicos: "Public prices",
+    p3_club: "Club price",
+    p3_disclaimer:
+      "*Price ranges based on real searches. Prices vary by season and availability.",
+    p3_beneficios: "See club benefits",
+    p3_whatsapp: "Explain it to me on WhatsApp",
+    p4_titulo: "I'll explain everything on WhatsApp",
+    p4_texto1:
+      "This is not just another public page. It's private access to prices and experiences only insiders know.",
+    p4_texto2:
+      "Tell me your name and I’ll send you the information directly. No bots, no spam.",
+    p4_boton: "Send message to my WhatsApp",
+    p4_privacidad:
+      "No spam. Direct message from Joseph Tirado (909‑501‑5570).",
+    beneficiosTitulo: "Exclusive club benefits",
+    beneficiosIntro:
+      "By joining the club, you unlock a private platform with prices and experiences the public never sees.",
+    bHoteles: "4★ and 5★ hotels at wholesale prices",
+    bHotelesDesc:
+      "Real savings in thousands of hotels worldwide.",
+    bVuelos: "Special airfare rates",
+    bVuelosDesc:
+      "Access to competitive prices on international airlines.",
+    bTransporte: "Transportation and transfers",
+    bTransporteDesc:
+      "Car rentals, private transfers, vans, shuttles, and more.",
+    bTours: "Activities and tours",
+    bToursDesc:
+      "Excursions, parks, museums, and local experiences.",
+    bCruceros: "Cruises with preferential rates",
+    bCrucerosDesc: "Caribbean, Europe, Alaska, and more.",
+    bPaquetes: "Complete packages",
+    bPaquetesDesc: "Hotels + flights + activities.",
+    bProteccion: "Travel protection",
+    bProteccionDesc: "Insurance and assistance options.",
+    bRecompensas: "Rewards and credits",
+    bRecompensasDesc:
+      "Accumulate points to travel for less.",
+    bExperiencias: "Exclusive Life Experiences",
+    bExperienciasDesc:
+      "VIP trips with an international community.",
+    bComunidad: "Global community",
+    bComunidadDesc:
+      "Connect with travelers from all over the world.",
+    bIngresos: "Earn income while traveling",
+    bIngresosDesc:
+      "Optional opportunity to earn commissions.",
+    b_boton_whatsapp: "I want access / more info",
+    p8_titulo: "Would you like to earn money traveling?",
+    p8_texto1:
+      "Optionally, MWR Life also has a compensation plan where you can earn income by recommending the club.",
+    p8_li1: "Commissions for each new member.",
+    p8_li2: "Team and production bonuses.",
+    p8_li3: "Incentive trips and recognition.",
+    p8_li4: "Residual income.",
+    p8_texto2:
+      "Not mandatory to use the platform as a customer.",
+    p8_boton: "Explain this part to me too",
+  },
+
+  pt: {
+    menu_inicio: "Início",
+    menu_beneficios: "Benefícios",
+    menu_ingresos: "Renda",
+    menu_contacto: "Contato",
+    "language-banner-text":
+      "Esta página detectou seu idioma automaticamente. Você pode alterá-lo acima.",
+    sticky_text:
+      "Acesso privado disponível hoje. Solicite agora mesmo.",
+    sticky_btn: "Pedir acesso pelo WhatsApp",
+    p1_titulo: "Viaje como quem conhece o segredo",
+    p1_texto1:
+      "Tenha acesso a preços privados, experiências exclusivas e uma forma de viajar que o público comum nunca vê.",
+    p1_micro:
+      "Sem associações obrigatórias. Sem contratos. Apenas acesso.",
+    p1_texto2:
+      "Sou Joseph Tirado e vou te mostrar, passo a passo, como esse acesso privado funciona.",
+    p1_social:
+      "Mais de 1.200 viajantes já estão usando esse acesso privado.",
+    p1_para_quien_titulo: "Para quem é isso?",
+    p1_para1:
+      "Pessoas que viajam de 1 a 3 vezes por ano e querem pagar menos.",
+    p1_para2:
+      "Quem quer viajar mais sem aumentar o orçamento.",
+    p1_para3:
+      "Amantes de hotéis 4★ e 5★ que buscam preços de atacado.",
+    p1_para4:
+      "Pessoas que valorizam o acesso privado mais do que descontos públicos.",
+    p1_no_es_titulo: "O que isso NÃO é",
+    p1_no1: "Não é uma agência de viagens tradicional.",
+    p1_no2: "Não é um truque ou “hack” ilegal.",
+    p1_no3: "Não é um programa de pontos público.",
+    p1_no4: "Não é um sistema de indicação obrigatório.",
+    p1_boton: "Ver quanto posso economizar",
+    p2_titulo: "Escolha um destino para comparar preços",
+    p2_texto:
+      "Estes são exemplos reais de como são os preços públicos vs os preços privados do clube.",
+    p2_cancun: "Cancún",
+    p2_europa: "Europa",
+    p2_dubai: "Dubai",
+    p2_maldivas: "Maldivas",
+    p2_volver: "Voltar ao início",
+    p3_titulo: "Comparação real de preços",
+    p3_publicos: "Preços públicos",
+    p3_club: "Preço do clube",
+    p3_disclaimer:
+      "*Faixas de preço baseadas em buscas reais. Os valores variam conforme a temporada e disponibilidade.",
+    p3_beneficios: "Ver benefícios do clube",
+    p3_whatsapp: "Quero que me expliquem pelo WhatsApp",
+    p4_titulo: "Eu te explico tudo pelo WhatsApp",
+    p4_texto1:
+      "Não é apenas mais uma página pública. É um acesso privado a preços e experiências que só quem está dentro conhece.",
+    p4_texto2:
+      "Me diga seu nome e eu te envio as informações diretamente. Sem robôs, sem spam.",
+    p4_boton: "Enviar mensagem para meu WhatsApp",
+    p4_privacidad:
+      "Não é spam. É uma mensagem direta de Joseph Tirado (909‑501‑5570).",
+    beneficiosTitulo: "Benefícios exclusivos do clube",
+    beneficiosIntro:
+      "Ao entrar para o clube, você desbloqueia uma plataforma privada com preços e experiências que o público nunca vê.",
+    bHoteles: "Hotéis 4★ e 5★ com preços de atacado",
+    bHotelesDesc:
+      "Economia real em milhares de hotéis ao redor do mundo.",
+    bVuelos: "Voos com tarifas especiais",
+    bVuelosDesc:
+      "Acesso a preços competitivos em companhias aéreas internacionais.",
+    bTransporte: "Transporte e traslados",
+    bTransporteDesc:
+      "Aluguel de carros, traslados privados, vans, shuttles e mais.",
+    bTours: "Atividades e passeios",
+    bToursDesc:
+      "Excursões, parques, museus e experiências locais.",
+    bCruceros: "Cruzeiros com tarifas preferenciais",
+    bCrucerosDesc: "Caribe, Europa, Alasca e mais.",
+    bPaquetes: "Pacotes completos",
+    bPaquetesDesc: "Hotéis + voos + atividades.",
+    bProteccion: "Proteção de viagem",
+    bProteccionDesc: "Opções de seguro e assistência.",
+    bRecompensas: "Recompensas e créditos",
+    bRecompensasDesc:
+      "Acumule pontos para viajar mais barato.",
+    bExperiencias: "Life Experiences exclusivas",
+    bExperienciasDesc:
+      "Viagens VIP com comunidade internacional.",
+    bComunidad: "Comunidade global",
+    bComunidadDesc:
+      "Conexão com viajantes do mundo todo.",
+    bIngresos: "Ganhe dinheiro viajando",
+    bIngresosDesc:
+      "Oportunidade opcional de gerar comissões.",
+    b_boton_whatsapp: "Quero acesso / mais informações",
+    p8_titulo: "Gostaria de ganhar dinheiro viajando?",
+    p8_texto1:
+      "Opcionalmente, a MWR Life também tem um plano de compensação em que você pode ganhar indicando o clube.",
+    p8_li1: "Comissões por cada novo membro.",
+    p8_li2: "Bônus por equipe e produção.",
+    p8_li3: "Viagens de incentivo e reconhecimento.",
+    p8_li4: "Renda residual.",
+    p8_texto2:
+      "Não é obrigatório para usar a plataforma como cliente.",
+    p8_boton: "Quero que me expliquem essa parte também",
+  },
+
+  fr: {
+    menu_inicio: "Accueil",
+    menu_beneficios: "Avantages",
+    menu_ingresos: "Revenus",
+    menu_contacto: "Contact",
+    "language-banner-text":
+      "Cette page a détecté votre langue automatiquement. Vous pouvez la changer en haut.",
+    sticky_text:
+      "Accès privé disponible aujourd'hui. Demandez-le maintenant.",
+    sticky_btn: "Demander via WhatsApp",
+    p1_titulo: "Voyage comme ceux qui connaissent le secret",
+    p1_texto1:
+      "Accédez à des prix privés, des expériences exclusives et une façon de voyager que le grand public ne voit jamais.",
+    p1_micro:
+      "Pas d'adhésions obligatoires. Pas de contrats. Juste de l'accès.",
+    p1_texto2:
+      "Je suis Joseph Tirado et je vais te montrer, étape par étape, comment fonctionne cet accès privé.",
+    p1_social:
+      "Plus de 1 200 voyageurs utilisent déjà cet accès privé.",
+    p1_para_quien_titulo: "Pour qui est-ce ?",
+    p1_para1:
+      "Personnes qui voyagent 1 à 3 fois par an et veulent payer moins.",
+    p1_para2:
+      "Ceux qui veulent voyager plus sans augmenter leur budget.",
+    p1_para3:
+      "Amateurs d'hôtels 4★ et 5★ cherchant des prix de gros.",
+    p1_para4:
+      "Personnes qui privilégient l'accès privé aux réductions publiques.",
+    p1_no_es_titulo: "Ce que ce n'est PAS",
+    p1_no1: "Ce n'est pas une agence de voyages traditionnelle.",
+    p1_no2: "Ce n'est pas une astuce ou un “hack” illégal.",
+    p1_no3: "Ce n'est pas un programme de points public.",
+    p1_no4: "Ce n'est pas un système de parrainage obligatoire.",
+    p1_boton: "Voir combien je peux économiser",
+    p2_titulo: "Choisis une destination pour comparer les prix",
+    p2_texto:
+      "Voici des exemples réels de prix publics vs prix privés du club.",
+    p2_cancun: "Cancún",
+    p2_europa: "Europe",
+    p2_dubai: "Dubaï",
+    p2_maldivas: "Maldives",
+    p2_volver: "Retour à l'accueil",
+    p3_titulo: "Comparaison réelle des prix",
+    p3_publicos: "Prix publics",
+    p3_club: "Prix du club",
+    p3_disclaimer:
+      "*Fourchettes de prix basées sur des recherches réelles. Les prix varient selon la saison et la disponibilité.",
+    p3_beneficios: "Voir les avantages du club",
+    p3_whatsapp: "Explique-moi sur WhatsApp",
+    p4_titulo: "Je t'explique tout sur WhatsApp",
+    p4_texto1:
+      "Ce n'est pas une simple page publique. C'est un accès privé à des prix et expériences réservés aux initiés.",
+    p4_texto2:
+      "Dis-moi ton prénom et je t'envoie les infos directement. Pas de robots, pas de spam.",
+    p4_boton: "Envoyer un message à mon WhatsApp",
+    p4_privacidad:
+      "Ce n'est pas du spam. Message direct de Joseph Tirado (909‑501‑5570).",
+    beneficiosTitulo: "Avantages exclusifs du club",
+    beneficiosIntro:
+      "En rejoignant le club, tu débloques une plateforme privée avec des prix et expériences que le public ne voit jamais.",
+    bHoteles: "Hôtels 4★ et 5★ à prix de gros",
+    bHotelesDesc:
+      "Économies réelles dans des milliers d'hôtels dans le monde.",
+    bVuelos: "Vols à tarifs spéciaux",
+    bVuelosDesc:
+      "Accès à des prix compétitifs sur des compagnies internationales.",
+    bTransporte: "Transports et transferts",
+    bTransporteDesc:
+      "Location de voitures, transferts privés, vans, navettes et plus.",
+    bTours: "Activités et excursions",
+    bToursDesc:
+      "Excursions, parcs, musées et expériences locales.",
+    bCruceros: "Croisières à tarifs préférentiels",
+    bCrucerosDesc: "Caraïbes, Europe, Alaska et plus.",
+    bPaquetes: "Forfaits complets",
+    bPaquetesDesc: "Hôtels + vols + activités.",
+    bProteccion: "Protection voyage",
+    bProteccionDesc: "Options d'assurance et d'assistance.",
+    bRecompensas: "Récompenses et crédits",
+    bRecompensasDesc:
+      "Cumule des points pour voyager moins cher.",
+    bExperiencias: "Life Experiences exclusives",
+    bExperienciasDesc:
+      "Voyages VIP avec une communauté internationale.",
+    bComunidad: "Communauté mondiale",
+    bComunidadDesc:
+      "Connexion avec des voyageurs du monde entier.",
+    bIngresos: "Gagne de l'argent en voyageant",
+    bIngresosDesc:
+      "Possibilité optionnelle de générer des commissions.",
+    b_boton_whatsapp: "Je veux mon accès / plus d'infos",
+    p8_titulo: "Tu veux gagner de l'argent en voyageant ?",
+    p8_texto1:
+      "En option, MWR Life propose aussi un plan de compensation pour gagner de l'argent en recommandant le club.",
+    p8_li1: "Commissions pour chaque nouveau membre.",
+    p8_li2: "Bonus d'équipe et de performance.",
+    p8_li3: "Voyages de récompense et reconnaissances.",
+    p8_li4: "Revenus résiduels.",
+    p8_texto2:
+      "Ce n'est pas obligatoire pour utiliser la plateforme comme client.",
+    p8_boton: "Explique-moi aussi cette partie",
+  },
+
+  zh: {
+    menu_inicio: "首页",
+    menu_beneficios: "福利",
+    menu_ingresos: "收入",
+    menu_contacto: "联系",
+    "language-banner-text":
+      "本页面已自动检测你的语言。你可以在上方更改。",
+    sticky_text: "今日可申请私人访问权限。",
+    sticky_btn: "通过 WhatsApp 申请",
+    p1_titulo: "像知道秘密的人一样旅行",
+    p1_texto1:
+      "获取私人价格、独家体验，以及公众从未见过的旅行方式。",
+    p1_micro: "无需强制会员。无需合同。只需访问权限。",
+    p1_texto2:
+      "我是 Joseph Tirado，我将一步步向你展示这个私人访问是如何运作的。",
+    p1_social: "已有超过 1,200 名旅行者使用此私人访问。",
+    p1_para_quien_titulo: "适合谁？",
+    p1_para1: "每年旅行 1–3 次并希望节省费用的人。",
+    p1_para2: "想在不增加预算的情况下旅行更多的人。",
+    p1_para3: "喜欢 4★ 和 5★ 酒店并寻找批发价格的人。",
+    p1_para4: "重视私人访问而非公共折扣的人。",
+    p1_no_es_titulo: "这不是什么",
+    p1_no1: "不是传统旅行社。",
+    p1_no2: "不是技巧或非法手段。",
+    p1_no3: "不是公共积分计划。",
+    p1_no4: "不是强制推荐系统。",
+    p1_boton: "查看我能节省多少",
+    p2_titulo: "选择一个目的地比较价格",
+    p2_texto:
+      "以下是公共价格与俱乐部私人价格的真实示例。",
+    p2_cancun: "坎昆",
+    p2_europa: "欧洲",
+    p2_dubai: "迪拜",
+    p2_maldivas: "马尔代夫",
+    p2_volver: "返回首页",
+    p3_titulo: "真实价格比较",
+    p3_publicos: "公共价格",
+    p3_club: "俱乐部价格",
+    p3_disclaimer:
+      "*价格范围基于真实搜索。价格因季节和供应情况而异。",
+    p3_beneficios: "查看俱乐部福利",
+    p3_whatsapp: "通过 WhatsApp 向我解释",
+    p4_titulo: "我会通过 WhatsApp 向你解释一切",
+    p4_texto1:
+      "这不是普通的公开页面，而是只有内部人士才知道的私人价格和体验。",
+    p4_texto2:
+      "告诉我你的名字，我会直接发送信息给你。无机器人，无垃圾信息。",
+    p4_boton: "发送 WhatsApp 信息",
+    p4_privacidad:
+      "无垃圾信息。来自 Joseph Tirado (909‑501‑5570) 的直接消息。",
+    beneficiosTitulo: "俱乐部独家福利",
+    beneficiosIntro:
+      "加入俱乐部后，你将解锁一个公众无法看到的私人旅行平台。",
+    bHoteles: "4★ 和 5★ 酒店批发价格",
+    bHotelesDesc: "全球数千家酒店的真实节省。",
+    bVuelos: "特价机票",
+    bVuelosDesc: "获取国际航空公司的竞争性价格。",
+    bTransporte: "交通与接送",
+    bTransporteDesc: "租车、私人接送、面包车、班车等。",
+    bTours: "活动与旅游",
+    bToursDesc: "游览、公园、博物馆和当地体验。",
+    bCruceros: "优惠邮轮价格",
+    bCrucerosDesc: "加勒比、欧洲、阿拉斯加等。",
+    bPaquetes: "完整套餐",
+    bPaquetesDesc: "酒店 + 机票 + 活动。",
+    bProteccion: "旅行保障",
+    bProteccionDesc: "保险和协助选项。",
+    bRecompensas: "奖励与积分",
+    bRecompensasDesc: "累积积分以更便宜地旅行。",
+    bExperiencias: "独家 Life Experiences",
+    bExperienciasDesc: "与国际社区一起的 VIP 旅行。",
+    bComunidad: "全球社区",
+    bComunidadDesc: "与世界各地的旅行者连接。",
+    bIngresos: "旅行中赚钱",
+    bIngresosDesc: "可选的佣金收入机会。",
+    b_boton_whatsapp: "我想要访问 / 更多信息",
+    p8_titulo: "你想在旅行中赚钱吗？",
+    p8_texto1:
+      "MWR Life 还提供可选的奖励计划，你可以通过推荐俱乐部获得收入。",
+    p8_li1: "每位新会员的佣金。",
+    p8_li2: "团队和业绩奖金。",
+    p8_li3: "奖励旅行和认可。",
+    p8_li4: "持续收入。",
+    p8_texto2:
+      "作为客户使用平台并不需要参与此计划。",
+    p8_boton: "也向我解释这一部分",
+  },
+
+  ru: {
+    menu_inicio: "Главная",
+    menu_beneficios: "Преимущества",
+    menu_ingresos: "Доход",
+    menu_contacto: "Контакт",
+    "language-banner-text":
+      "Эта страница автоматически определила ваш язык. Вы можете изменить его выше.",
+    sticky_text:
+      "Приватный доступ доступен сегодня. Запросите сейчас.",
+    sticky_btn: "Запрос через WhatsApp",
+    p1_titulo: "Путешествуй как те, кто знает секрет",
+    p1_texto1:
+      "Получай приватные цены, эксклюзивные впечатления и способ путешествовать, недоступный обычной публике.",
+    p1_micro:
+      "Без обязательных членств. Без контрактов. Только доступ.",
+    p1_texto2:
+      "Я — Джозеф Тирадо, и я покажу тебе, как работает этот приватный доступ.",
+    p1_social:
+      "Более 1 200 путешественников уже используют этот приватный доступ.",
+    p1_para_quien_titulo: "Для кого это?",
+    p1_para1:
+      "Для тех, кто путешествует 1–3 раза в год и хочет платить меньше.",
+    p1_para2:
+      "Для тех, кто хочет путешествовать больше без увеличения бюджета.",
+    p1_para3:
+      "Для любителей отелей 4★ и 5★ по оптовым ценам.",
+    p1_para4:
+      "Для тех, кто ценит приватный доступ больше, чем публичные скидки.",
+    p1_no_es_titulo: "Чем это НЕ является",
+    p1_no1: "Это не туристическое агентство.",
+    p1_no2: "Это не трюк и не незаконный метод.",
+    p1_no3: "Это не публичная бонусная программа.",
+    p1_no4: "Это не обязательная реферальная система.",
+    p1_boton: "Узнать, сколько я могу сэкономить",
+    p2_titulo: "Выберите направление для сравнения цен",
+    p2_texto:
+      "Это реальные примеры публичных цен и приватных цен клуба.",
+    p2_cancun: "Канкун",
+    p2_europa: "Европа",
+    p2_dubai: "Дубай",
+    p2_maldivas: "Мальдивы",
+    p2_volver: "Назад на главную",
+    p3_titulo: "Реальное сравнение цен",
+    p3_publicos: "Публичные цены",
+    p3_club: "Цена клуба",
+    p3_disclaimer:
+      "*Диапазоны основаны на реальных поисках. Цены зависят от сезона и наличия.",
+    p3_beneficios: "Посмотреть преимущества клуба",
+    p3_whatsapp: "Объясните мне в WhatsApp",
+    p4_titulo: "Я объясню всё в WhatsApp",
+    p4_texto1:
+      "Это не просто публичная страница. Это приватный доступ к ценам и опыту, известным только инсайдерам.",
+    p4_texto2:
+      "Напишите ваше имя, и я отправлю информацию напрямую. Без ботов, без спама.",
+    p4_boton: "Отправить сообщение в WhatsApp",
+    p4_privacidad:
+      "Без спама. Прямое сообщение от Joseph Tirado (909‑501‑5570).",
+    beneficiosTitulo: "Эксклюзивные преимущества клуба",
+    beneficiosIntro:
+      "Присоединившись к клубу, вы получаете доступ к приватной платформе с ценами и опытом, недоступными публике.",
+    bHoteles: "Отели 4★ и 5★ по оптовым ценам",
+    bHotelesDesc:
+      "Реальная экономия в тысячах отелей по всему миру.",
+    bVuelos: "Специальные тарифы на авиабилеты",
+    bVuelosDesc:
+      "Доступ к конкурентным ценам международных авиалиний.",
+    bTransporte: "Транспорт и трансферы",
+    bTransporteDesc:
+      "Аренда авто, частные трансферы, шаттлы и другое.",
+    bTours: "Экскурсии и мероприятия",
+    bToursDesc:
+      "Экскурсии, парки, музеи и местные впечатления.",
+    bCruceros: "Круизы по льготным тарифам",
+    bCrucerosDesc: "Карибы, Европа, Аляска и другие.",
+    bPaquetes: "Полные пакеты",
+    bPaquetesDesc: "Отели + перелёты + мероприятия.",
+    bProteccion: "Страхование путешествий",
+    bProteccionDesc: "Страховые и сервисные опции.",
+    bRecompensas: "Бонусы и кредиты",
+    bRecompensasDesc:
+      "Копите баллы, чтобы путешествовать дешевле.",
+    bExperiencias: "Эксклюзивные Life Experiences",
+    bExperienciasDesc:
+      "VIP‑путешествия с международным сообществом.",
+    bComunidad: "Глобальное сообщество",
+    bComunidadDesc:
+      "Связь с путешественниками по всему миру.",
+    bIngresos: "Зарабатывайте, путешествуя",
+    bIngresosDesc:
+      "Необязательная возможность получать комиссионные.",
+    b_boton_whatsapp: "Хочу доступ / больше информации",
+    p8_titulo: "Хотите зарабатывать, путешествуя?",
+    p8_texto1:
+      "MWR Life также предлагает необязательный компенсационный план, позволяющий зарабатывать, рекомендуя клуб.",
+    p8_li1: "Комиссии за каждого нового участника.",
+    p8_li2: "Бонусы команды и производительности.",
+    p8_li3: "Поощрительные поездки и признание.",
+    p8_li4: "Пассивный доход.",
+    p8_texto2:
+      "Не обязательно для использования платформы как клиент.",
+    p8_boton: "Объясните мне и эту часть",
+  },
+};
+
+/* ----------------------------- INIT ----------------------------- */
+document.addEventListener("DOMContentLoaded", () => {
+  initLanguage();
+  setVideo("lujo");
+});
+</script>
+
+</body>
+</html>
